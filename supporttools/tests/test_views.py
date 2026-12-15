@@ -8,8 +8,10 @@ from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 from django.test import RequestFactory, TestCase, override_settings
 
-from supporttools.templatetags.vite import _load_manifest
+from supporttools.templatetags.supporttools_vite import _load_manifest
 from supporttools.views import SpaToolView
+
+VITE_MODULE = "supporttools.templatetags.supporttools_vite"
 
 
 class TestHomeView(TestCase):
@@ -86,7 +88,7 @@ class TestSpaToolView(TestCase):
 
         self.assertEqual(context['page_data']['items'][0]['name'], 'Example')
 
-    @patch("supporttools.templatetags.vite.open", new_callable=mock_open)
+    @patch(f"{VITE_MODULE}.open", new_callable=mock_open)
     @override_settings(VITE_MANIFEST_PATH="/static/.vite/manifest.json")
     def test_spa_template_emits_entry_styles_and_scripts(self, mocked_open):
         mocked_open.return_value.read.return_value = """{
