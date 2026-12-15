@@ -30,8 +30,7 @@ def _manifest_filepaths():
     return defaults
 
 
-@functools.cache
-def _load_manifest():
+def _read_manifest():
     for path in _manifest_filepaths():
         try:
             with open(path) as fp:
@@ -41,8 +40,14 @@ def _load_manifest():
     raise FileNotFoundError("Vite manifest file was not found")
 
 
+@functools.cache
+def _load_manifest():
+    return _read_manifest()
+
+
 def vite_manifest(entry_names):
-    manifest = _load_manifest()
+    # skip the cache in DEBUG so `vite build --watch` rebuilds are picked up
+    manifest = _read_manifest() if settings.DEBUG else _load_manifest()
     processed = set()
 
     def process_entries(names):
